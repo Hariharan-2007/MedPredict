@@ -1,0 +1,133 @@
+============================================================
+MEDPREDICT DATASET ANALYSIS REPORT
+============================================================
+
+Number of rows: 4149
+Number of columns: 13
+
+Column Names:
+Device_ID, Device_Type, Purchase_Date, Age, Manufacturer, Model, Country, Maintenance_Cost, Downtime, Maintenance_Frequency, Failure_Event_Count, Maintenance_Class, Maintenance_Report
+
+Data Types:
+  Device_ID: str
+  Device_Type: str
+  Purchase_Date: str
+  Age: int64
+  Manufacturer: str
+  Model: str
+  Country: str
+  Maintenance_Cost: float64
+  Downtime: float64
+  Maintenance_Frequency: int64
+  Failure_Event_Count: int64
+  Maintenance_Class: int64
+  Maintenance_Report: str
+
+Missing Values:
+  Device_ID: 0 missing values (0.00%)
+  Device_Type: 0 missing values (0.00%)
+  Purchase_Date: 0 missing values (0.00%)
+  Age: 0 missing values (0.00%)
+  Manufacturer: 0 missing values (0.00%)
+  Model: 0 missing values (0.00%)
+  Country: 0 missing values (0.00%)
+  Maintenance_Cost: 0 missing values (0.00%)
+  Downtime: 0 missing values (0.00%)
+  Maintenance_Frequency: 0 missing values (0.00%)
+  Failure_Event_Count: 0 missing values (0.00%)
+  Maintenance_Class: 0 missing values (0.00%)
+  Maintenance_Report: 0 missing values (0.00%)
+
+Duplicate rows count: 0
+
+Categorical Columns Unique Count & Samples:
+  Device_Type: 6 unique values
+    Samples: ['Defibrillator', 'Infusion Pump', 'MRI Scanner', 'X-Ray Machine', 'PET Scanner', 'CT Scanner']
+  Manufacturer: 6 unique values
+    Samples: ['CardioSync', 'MedEquip', 'ImagingTech', 'RescueTech', 'UltraMed', 'ScanPro']
+  Model: 12 unique values
+    Samples: ['Model-100', 'Model-650', 'Model-450', 'Model-250', 'Model-600', 'Model-550', 'Model-150', 'Model-200']
+  Country: 6 unique values
+    Samples: ['France', 'Italy', 'UK', 'Canada', 'Japan', 'USA']
+
+Numerical Columns Statistics:
+               Age  Maintenance_Cost     Downtime  Maintenance_Frequency  Failure_Event_Count
+count  4149.000000       4149.000000  4149.000000             4149.00000          4149.000000
+mean      6.717763       8643.595669    10.621367                3.01181             1.957821
+std       3.175610       5930.038551     7.099434                1.42173             1.413328
+min       1.000000      -5747.932890     0.950068                1.00000             0.000000
+25%       4.000000       4451.775127     5.066061                2.00000             1.000000
+50%       7.000000       7213.575604     8.862348                3.00000             2.000000
+75%       9.000000      12023.912821    14.638223                4.00000             3.000000
+max      12.000000      34937.222389    34.152648                5.00000            10.000000
+
+Anomaly Detection (Negative values):
+  Age has 0 negative values.
+  Maintenance_Cost has 105 negative values.
+  Downtime has 0 negative values.
+  Maintenance_Frequency has 0 negative values.
+  Failure_Event_Count has 0 negative values.
+
+Maintenance_Class Distribution:
+  Class 1: 1383 records (33.33%)
+  Class 2: 1383 records (33.33%)
+  Class 3: 1383 records (33.33%)
+
+Dataset Balanced Check: Ratio of max class to min class is 1.00
+  Is dataset balanced? Yes
+
+Numerical Features Grouped by Maintenance_Class (Means):
+                        Age  Maintenance_Cost   Downtime  Maintenance_Frequency  Failure_Event_Count
+Maintenance_Class                                                                                   
+1                  6.793926       4565.044552   5.551251               3.030369             1.959508
+2                  6.678236       7831.185313   9.831692               2.960231             1.938539
+3                  6.681128      13534.557143  16.481159               3.044830             1.975416
+
+Categorical Features distribution across Maintenance_Class:
+
+Percentage of Class per Device_Type:
+Maintenance_Class          1          2          3
+Device_Type                                       
+CT Scanner         35.649547  30.362538  33.987915
+Defibrillator      34.379458  32.524964  33.095578
+Infusion Pump      32.340426  36.879433  30.780142
+MRI Scanner        31.352155  36.404160  32.243685
+PET Scanner        31.958763  33.578792  34.462445
+X-Ray Machine      34.293553  30.315501  35.390947
+
+Percentage of Class per Country:
+Maintenance_Class          1          2          3
+Country                                           
+Canada             34.646739  32.744565  32.608696
+France             33.632287  33.333333  33.034380
+Italy              34.090909  31.960227  33.948864
+Japan              31.250000  32.528409  36.221591
+UK                 35.446686  33.861671  30.691643
+USA                30.685358  35.825545  33.489097
+
+Sample Maintenance_Report texts by Maintenance_Class:
+
+--- Class 1 Samples ---
+  1. "Component component upgrade after detecting overheating; functionality restored. log cleaned low priority fault"
+  2. "Routine check completed; battery wear observed during diagnostics. log cleaned log file cleared"
+  3. "Routine check completed; battery wear observed during diagnostics. quick fix stable condition"
+
+--- Class 2 Samples ---
+  1. "battery wear caused operational delay; replacement initiated. driver update device required inspection"
+  2. "Component inspection after detecting voltage spike; functionality restored. driver update moderate delay"
+  3. "software crash caused operational delay; software patch initiated. reviewed logs performance warning"
+
+--- Class 3 Samples ---
+  1. "data lag caused operational delay; component upgrade initiated. data loss emergency shutdown"
+  2. "Routine check completed; battery wear observed during diagnostics. sensor replaced emergency shutdown"
+  3. "Component replacement after detecting voltage spike; functionality restored. data loss system crash"
+
+Data Leakage Analysis:
+  1. Device_ID: Excluded from ML features as it is a unique identifier.
+  2. Maintenance_Report: CONTAINS SEVERE DATA LEAKAGE for predictive classification. Reports contain words like
+     'critical failure', 'quick fix', 'emergency shutdown', 'low priority fault'. These are written AFTER the event
+     is resolved, revealing the exact maintenance outcome. It must be excluded from baseline ML features.
+  3. Downtime: Let's inspect average downtime per class. If downtime is high for Class 3 and low for Class 1,
+     it indicates a strong relationship. If Downtime is current-event downtime, it's a leakage. If historical, it is fine.
+  4. Maintenance_Cost: Let's inspect cost. Negative costs exist in the dataset (anomaly) and must be cleaned.
+     High costs are heavily correlated with Class 3.

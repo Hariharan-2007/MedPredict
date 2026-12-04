@@ -1,0 +1,29 @@
+{
+    "model_name": "Gradient Boosting",
+    "features_used": [
+        "Age",
+        "Maintenance_Cost",
+        "Downtime",
+        "Maintenance_Frequency",
+        "Failure_Event_Count",
+        "Purchase_Year",
+        "Purchase_Month",
+        "Device_Type",
+        "Manufacturer",
+        "Model",
+        "Country"
+    ],
+    "target_column": "Maintenance_Class",
+    "training_date": "2026-08-12 22:49:00",
+    "test_size": 0.2,
+    "accuracy": 0.7590361445783133,
+    "precision": 0.7605013808406366,
+    "recall": 0.7591691518861508,
+    "f1_score": 0.7579101148800179,
+    "auc_score": 0.9013051427241815,
+    "classes": [
+        "1",
+        "2",
+        "3"
+    ]
+}
